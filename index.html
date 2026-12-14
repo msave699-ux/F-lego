@@ -1,0 +1,1500 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fôlego — Controlo de Ordenado em Portugal</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Configuração de Tema e Cores -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857',
+                            900: '#064e3b',
+                        },
+                        slate: {
+                            850: '#1e293b',
+                            950: '#0f172a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Estilos personalizados para suavidade e micro-interações */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .tab-active {
+            background-color: #059669;
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(5, 150, 105, 0.25);
+        }
+        .card-shadow {
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05), 0 1px 2px -1px rgba(0, 0, 0, 0.03);
+        }
+        .card-elevated {
+            box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.06), 0 4px 10px -3px rgba(15, 23, 42, 0.03);
+        }
+        /* Esconder setas de input numérico */
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+        /* Animação suave para notificações */
+        @keyframes slideUp {
+            from { transform: translateY(100%); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .toast-enter {
+            animation: slideUp 0.25s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col pb-24 md:pb-12">
+
+    <!-- CABEÇALHO SUPERIOR -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+            <!-- Logótipo e Identidade -->
+            <div class="flex items-center gap-2.5">
+                <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-extrabold text-xl shadow-sm">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900">Fôlego</h1>
+                        <span class="text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Portugal</span>
+                    </div>
+                    <p class="text-xs text-slate-500 hidden sm:block">Sistema de 3 ritmos para o ordenado chegar ao fim do mês</p>
+                </div>
+            </div>
+
+            <!-- Controlos Rápidos de Dados -->
+            <div class="flex items-center gap-2">
+                <button onclick="loadDemoData()" class="px-3 py-2 text-xs font-semibold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition flex items-center gap-1.5" title="Repor dados de exemplo realistas em Portugal">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                    </svg>
+                    <span>Exemplo Realista</span>
+                </button>
+                <button onclick="openResetModal()" class="px-3 py-2 text-xs font-semibold rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition flex items-center gap-1.5" title="Começar do zero">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                    </svg>
+                    <span class="hidden sm:inline">Começar do Zero</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- NAVEGAÇÃO DESKTOP (Abas dos 3 Ritmos + Ferramentas) -->
+        <div class="hidden md:block border-t border-slate-100 bg-slate-50/70">
+            <div class="max-w-5xl mx-auto px-6 py-2 flex items-center justify-between">
+                <nav class="flex items-center gap-2" aria-label="Navegação Principal">
+                    <button onclick="switchTab('painel')" id="nav-desktop-painel" class="nav-btn-desktop px-4 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-2 tab-active">
+                        <span>📊 Painel & Fôlego</span>
+                    </button>
+                    <button onclick="switchTab('diario')" id="nav-desktop-diario" class="nav-btn-desktop px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-200/70 transition flex items-center gap-2">
+                        <span>⚡ Ritmo Diário</span>
+                    </button>
+                    <button onclick="switchTab('semanal')" id="nav-desktop-semanal" class="nav-btn-desktop px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-200/70 transition flex items-center gap-2">
+                        <span>📅 Ritmo Semanal</span>
+                    </button>
+                    <button onclick="switchTab('mensal')" id="nav-desktop-mensal" class="nav-btn-desktop px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-200/70 transition flex items-center gap-2">
+                        <span>🏛️ Ritmo Mensal</span>
+                    </button>
+                    <button onclick="switchTab('alivio')" id="nav-desktop-alivio" class="nav-btn-desktop px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-200/70 transition flex items-center gap-2">
+                        <span>🛟 Alívio & Simulador</span>
+                    </button>
+                </nav>
+                <div class="text-xs text-slate-500 font-medium" id="header-cycle-badge">
+                    Ciclo ativo
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- CONTEÚDO PRINCIPAL -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 pt-5 sm:pt-7 space-y-6">
+
+        <!-- ========================================================= -->
+        <!-- SECÇÃO 1: PAINEL PRINCIPAL & RUNWAY ("DIAS DE FÔLEGO")     -->
+        <!-- ========================================================= -->
+        <section id="tab-painel" class="tab-section space-y-6">
+
+            <!-- Banner de Diagnóstico de Fôlego -->
+            <div id="status-banner" class="rounded-2xl p-5 sm:p-6 border transition-all card-elevated bg-emerald-50 border-emerald-200">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div class="space-y-1.5">
+                        <div class="flex items-center gap-2">
+                            <span id="status-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide bg-emerald-600 text-white">
+                                No Ritmo Ideal
+                            </span>
+                            <span class="text-xs font-medium text-slate-600" id="days-until-payday-label">Faltam 14 dias para o próximo ordenado</span>
+                        </div>
+                        <h2 id="status-headline" class="text-xl sm:text-2xl font-extrabold text-slate-900">
+                            Tens fôlego para 18 dias ao teu ritmo atual.
+                        </h2>
+                        <p id="status-subtext" class="text-sm text-slate-600">
+                            Se mantiveres esta média de gastos diários, chegas ao próximo dia de pagamento com margem positiva.
+                        </p>
+                    </div>
+                    <div class="flex sm:flex-row gap-2 shrink-0">
+                        <button onclick="switchTab('diario')" class="w-full sm:w-auto px-5 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm shadow-sm transition flex items-center justify-center gap-2">
+                            <span>+ Registar Gasto (3s)</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3 Cartões Principais de Resumo -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <!-- Cartão 1: Saldo Livre Restante -->
+                <div class="bg-white rounded-2xl p-5 border border-slate-200 card-shadow flex flex-col justify-between">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Saldo Livre Restante</span>
+                        <span class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center text-base">💶</span>
+                    </div>
+                    <div class="my-3">
+                        <div id="kpi-remaining-balance" class="text-3xl font-extrabold text-slate-900 tracking-tight">0,00 €</div>
+                        <p class="text-xs text-slate-500 mt-1">
+                            De <span id="kpi-initial-free" class="font-semibold text-slate-700">0,00 €</span> livres após despesas fixas
+                        </p>
+                    </div>
+                    <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+                        <div id="bar-free-balance" class="bg-emerald-500 h-2 rounded-full transition-all duration-500" style="width: 100%"></div>
+                    </div>
+                </div>
+
+                <!-- Cartão 2: Teto Semanal Dinâmico -->
+                <div class="bg-white rounded-2xl p-5 border border-slate-200 card-shadow flex flex-col justify-between">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Teto Semanal Atual</span>
+                        <span class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center text-base">📅</span>
+                    </div>
+                    <div class="my-3">
+                        <div id="kpi-weekly-remaining" class="text-3xl font-extrabold text-slate-900 tracking-tight">0,00 €</div>
+                        <p class="text-xs text-slate-500 mt-1">
+                            Disponível na <strong id="kpi-current-week-name" class="text-slate-700">Semana 2</strong> (teto ajustado: <span id="kpi-weekly-target" class="font-semibold">0,00 €</span>)
+                        </p>
+                    </div>
+                    <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+                        <div id="bar-weekly-balance" class="bg-blue-500 h-2 rounded-full transition-all duration-500" style="width: 75%"></div>
+                    </div>
+                </div>
+
+                <!-- Cartão 3: Dias de Fôlego (Runway) -->
+                <div class="bg-white rounded-2xl p-5 border border-slate-200 card-shadow flex flex-col justify-between">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Dias de Fôlego</span>
+                        <span class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center text-base">⏱️</span>
+                    </div>
+                    <div class="my-3">
+                        <div class="flex items-baseline gap-2">
+                            <span id="kpi-runway-days" class="text-3xl font-extrabold text-slate-900 tracking-tight">0 dias</span>
+                            <span id="kpi-days-left-badge" class="text-xs font-semibold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">vs. 15 dias restantes</span>
+                        </div>
+                        <p class="text-xs text-slate-500 mt-1">
+                            Média diária atual: <span id="kpi-daily-avg" class="font-semibold text-slate-700">0,00 €/dia</span> · Limite seguro: <span id="kpi-safe-daily" class="font-semibold text-emerald-700">0,00 €/dia</span>
+                        </p>
+                    </div>
+                    <div class="flex items-center justify-between text-[11px] font-medium text-slate-500 pt-1 border-t border-slate-100">
+                        <span>Semana Ativa:</span>
+                        <select id="active-week-selector" onchange="changeActiveWeek(this.value)" class="bg-slate-100 text-slate-800 font-semibold rounded-lg px-2 py-1 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            <option value="1">Semana 1 (Dias 1–7)</option>
+                            <option value="2">Semana 2 (Dias 8–14)</option>
+                            <option value="3">Semana 3 (Dias 15–21)</option>
+                            <option value="4">Semana 4 (Dias 22–Fim)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Visão Rápida dos 3 Ritmos & Resumo de Estrutura Mensal -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Coluna Esquerda: Raio-X do Ordenado (7 cols) -->
+                <div class="lg:col-span-7 bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 card-shadow space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="text-base font-bold text-slate-900">Raio-X do Ordenado Líquido</h3>
+                            <p class="text-xs text-slate-500">Para onde vai cada euro antes de começares o mês</p>
+                        </div>
+                        <button onclick="switchTab('mensal')" class="text-xs font-semibold text-emerald-700 hover:text-emerald-800 bg-emerald-50 px-3 py-1.5 rounded-lg transition">
+                            Editar Fixos →
+                        </button>
+                    </div>
+
+                    <!-- Barra Empilhada Visual -->
+                    <div class="space-y-2">
+                        <div class="w-full h-4 bg-slate-100 rounded-full overflow-hidden flex">
+                            <div id="stack-fixed" class="bg-slate-700 h-full transition-all duration-500" style="width: 60%" title="Despesas Fixas"></div>
+                            <div id="stack-spent" class="bg-amber-500 h-full transition-all duration-500" style="width: 15%" title="Já Gasto (Variável)"></div>
+                            <div id="stack-free" class="bg-emerald-500 h-full transition-all duration-500" style="width: 25%" title="Ainda Livre"></div>
+                        </div>
+                        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 pt-1">
+                            <div class="flex items-center gap-1.5">
+                                <span class="w-2.5 h-2.5 rounded-full bg-slate-700"></span>
+                                <span>Fixos: <strong id="legend-fixed">0,00 €</strong> (<span id="pct-fixed">0%</span>)</span>
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+                                <span>Gasto variável: <strong id="legend-spent">0,00 €</strong></span>
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                                <span>Livre: <strong id="legend-free">0,00 €</strong></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Mini-resumo das 4 Semanas -->
+                    <div class="pt-3 border-t border-slate-100">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Ritmo das 4 Semanas</span>
+                            <button onclick="switchTab('semanal')" class="text-xs font-semibold text-slate-600 hover:text-slate-900">Ver detalhe →</button>
+                        </div>
+                        <div id="dashboard-weeks-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                            <!-- Preenchido via JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Coluna Direita: Registo Rápido + Últimos Movimentos (5 cols) -->
+                <div class="lg:col-span-5 bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 card-shadow flex flex-col justify-between space-y-4">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="text-base font-bold text-slate-900">Últimos Gastos Diários</h3>
+                            <button onclick="switchTab('diario')" class="text-xs font-semibold text-emerald-700 hover:underline">+ Novo gasto</button>
+                        </div>
+                        <div id="dashboard-recent-list" class="space-y-2.5">
+                            <!-- Preenchido via JS -->
+                        </div>
+                    </div>
+
+                    <div class="pt-3 border-t border-slate-100">
+                        <button onclick="switchTab('alivio')" class="w-full py-2.5 px-4 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 text-xs font-semibold flex items-center justify-between transition">
+                            <span>🤔 Vais fazer uma compra extra? Testa no simulador</span>
+                            <span>→</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- SECÇÃO 2: RITMO DIÁRIO (REGISTO EM 3 SEGUNDOS)            -->
+        <!-- ========================================================= -->
+        <section id="tab-diario" class="tab-section hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Formulário de Registo Ultrarrápido (5 cols) -->
+                <div class="lg:col-span-5 bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 card-elevated h-fit">
+                    <div class="mb-4">
+                        <span class="text-xs font-bold uppercase tracking-wider text-emerald-600">Ritmo Diário · 3 Segundos</span>
+                        <h2 class="text-xl font-extrabold text-slate-900 mt-0.5">Registar Gasto Variável</h2>
+                        <p class="text-xs text-slate-500 mt-1">Anota apenas o que sai no dia a dia para manteres o controlo do teto semanal.</p>
+                    </div>
+
+                    <form id="quick-expense-form" onsubmit="addExpense(event)" class="space-y-4">
+                        <!-- Valor em Euros -->
+                        <div>
+                            <label for="exp-amount" class="block text-xs font-bold text-slate-700 mb-1.5">Valor gasto (€)</label>
+                            <div class="relative">
+                                <input type="number" id="exp-amount" step="0.01" min="0.01" required placeholder="0,00"
+                                    class="w-full text-2xl font-extrabold text-slate-900 bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 pr-10 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition">
+                                <span class="absolute right-4 top-1/2 -translate-y-1/2 text-lg font-bold text-slate-400">€</span>
+                            </div>
+                            <!-- Botões de atalho rápido -->
+                            <div class="flex flex-wrap gap-1.5 mt-2">
+                                <button type="button" onclick="setQuickAmount(1.50)" class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700">+1,50 €</button>
+                                <button type="button" onclick="setQuickAmount(5.00)" class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700">+5,00 €</button>
+                                <button type="button" onclick="setQuickAmount(12.00)" class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700">+12,00 €</button>
+                                <button type="button" onclick="setQuickAmount(25.00)" class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700">+25,00 €</button>
+                            </div>
+                        </div>
+
+                        <!-- Categoria Rápida (Botões visuais) -->
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1.5">Categoria</label>
+                            <div class="grid grid-cols-2 gap-2" id="category-buttons">
+                                <button type="button" data-cat="Supermercado/Alimentação" onclick="selectCategory(this)" class="cat-btn text-left px-3 py-2.5 rounded-xl border-2 border-emerald-600 bg-emerald-50 text-emerald-900 text-xs font-bold flex items-center gap-2 transition">
+                                    <span>🛒</span><span>Supermercado</span>
+                                </button>
+                                <button type="button" data-cat="Café/Fora" onclick="selectCategory(this)" class="cat-btn text-left px-3 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold flex items-center gap-2 transition">
+                                    <span>☕</span><span>Café / Fora</span>
+                                </button>
+                                <button type="button" data-cat="Combustível/Transporte" onclick="selectCategory(this)" class="cat-btn text-left px-3 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold flex items-center gap-2 transition">
+                                    <span>⛽</span><span>Transporte</span>
+                                </button>
+                                <button type="button" data-cat="Saúde/Farmácia" onclick="selectCategory(this)" class="cat-btn text-left px-3 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold flex items-center gap-2 transition">
+                                    <span>💊</span><span>Saúde / Farmácia</span>
+                                </button>
+                                <button type="button" data-cat="Casa/Compras" onclick="selectCategory(this)" class="cat-btn text-left px-3 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold flex items-center gap-2 transition">
+                                    <span>🏠</span><span>Casa / Compras</span>
+                                </button>
+                                <button type="button" data-cat="Lazer/Outros" onclick="selectCategory(this)" class="cat-btn text-left px-3 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold flex items-center gap-2 transition">
+                                    <span>🎬</span><span>Lazer / Outros</span>
+                                </button>
+                            </div>
+                            <input type="hidden" id="exp-category" value="Supermercado/Alimentação">
+                        </div>
+
+                        <!-- Semana e Nota Curta -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label for="exp-week" class="block text-xs font-bold text-slate-700 mb-1">Semana do ciclo</label>
+                                <select id="exp-week" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                    <option value="1">Semana 1 (Dias 1–7)</option>
+                                    <option value="2">Semana 2 (Dias 8–14)</option>
+                                    <option value="3">Semana 3 (Dias 15–21)</option>
+                                    <option value="4">Semana 4 (Dias 22–Fim)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="exp-note" class="block text-xs font-bold text-slate-700 mb-1">Nota curta (opcional)</label>
+                                <input type="text" id="exp-note" maxlength="40" placeholder="Ex.: Pingo Doce, Galp..."
+                                    class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            </div>
+                        </div>
+
+                        <button type="submit" class="w-full py-3.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2">
+                            <span>Guardar Gasto Agora</span>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Histórico de Transações com Filtro (7 cols) -->
+                <div class="lg:col-span-7 bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 card-shadow space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h3 class="text-lg font-extrabold text-slate-900">Histórico de Gastos Diários</h3>
+                            <p class="text-xs text-slate-500">Total filtrado: <strong id="filtered-expenses-total" class="text-slate-800">0,00 €</strong></p>
+                        </div>
+                        <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl self-start sm:self-auto">
+                            <button onclick="filterExpenses('all')" id="filter-week-all" class="filter-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-sm">Todas</button>
+                            <button onclick="filterExpenses('1')" id="filter-week-1" class="filter-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600">S1</button>
+                            <button onclick="filterExpenses('2')" id="filter-week-2" class="filter-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600">S2</button>
+                            <button onclick="filterExpenses('3')" id="filter-week-3" class="filter-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600">S3</button>
+                            <button onclick="filterExpenses('4')" id="filter-week-4" class="filter-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600">S4</button>
+                        </div>
+                    </div>
+
+                    <div id="expenses-full-list" class="divide-y divide-slate-100 max-h-[520px] overflow-y-auto pr-1">
+                        <!-- Preenchido via JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- SECÇÃO 3: RITMO SEMANAL (PLANEAMENTO & TETOS DINÂMICOS)   -->
+        <!-- ========================================================= -->
+        <section id="tab-semanal" class="tab-section hidden space-y-6">
+            <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 card-shadow">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-100">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-blue-600">Ritmo Semanal · Controlo de Velocidade</span>
+                        <h2 class="text-xl font-extrabold text-slate-900 mt-0.5">Divisão do Mês em 4 Semanas</h2>
+                        <p class="text-xs sm:text-sm text-slate-500 mt-1">
+                            Evita gastar o ordenado todo na primeira quinzena. Se poupares numa semana, o teto das seguintes sobe automaticamente (e vice-versa).
+                        </p>
+                    </div>
+                    <div class="bg-slate-50 px-4 py-3 rounded-xl border border-slate-200 shrink-0">
+                        <div class="text-[11px] font-bold uppercase text-slate-400">Teto Base por Semana</div>
+                        <div id="weekly-base-budget" class="text-xl font-extrabold text-slate-900">0,00 €</div>
+                    </div>
+                </div>
+
+                <!-- Grid das 4 Semanas -->
+                <div id="weekly-cards-container" class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-5">
+                    <!-- Preenchido via JS -->
+                </div>
+
+                <!-- Dica Prática de Revisão Semanal -->
+                <div class="mt-6 rounded-xl bg-blue-50/70 border border-blue-200 p-4 flex items-start gap-3">
+                    <span class="text-xl">💡</span>
+                    <div class="text-xs text-blue-950 space-y-1">
+                        <p class="font-bold">Rotina de 10 minutos ao Domingo:</p>
+                        <p class="text-blue-800 leading-relaxed">
+                            Antes de começar uma nova semana de trabalho, verifica o teto ajustado acima e planeia as compras essenciais de supermercado dentro desse valor. Se uma semana ficar no vermelho, reduz cafés fora e compras por impulso na semana seguinte para reequilibrar.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- SECÇÃO 4: RITMO MENSAL (RENDIMENTOS & DESPESAS FIXAS)     -->
+        <!-- ========================================================= -->
+        <section id="tab-mensal" class="tab-section hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Configuração de Rendimentos (5 cols) -->
+                <div class="lg:col-span-5 bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 card-shadow space-y-5 h-fit">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Ritmo Mensal · Base</span>
+                        <h2 class="text-xl font-extrabold text-slate-900 mt-0.5">Rendimentos do Mês</h2>
+                        <p class="text-xs text-slate-500 mt-1">Valores líquidos reais que entram na tua conta ou cartão refeição.</p>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div>
+                            <label for="input-salary" class="block text-xs font-bold text-slate-700 mb-1">Ordenado Líquido Mensal (€)</label>
+                            <div class="relative">
+                                <input type="number" id="input-salary" step="0.01" min="0" onchange="updateIncomeSettings()"
+                                    class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-base font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                <span class="absolute right-4 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-400">€</span>
+                            </div>
+                            <p class="text-[11px] text-slate-400 mt-1">Nota: O SMN em Portugal (2026) corresponde a ~818,80 € líquidos.</p>
+                        </div>
+
+                        <div>
+                            <label for="input-meal-allowance" class="block text-xs font-bold text-slate-700 mb-1">Subsídio de Alimentação (€) <span class="font-normal text-slate-400">(opcional)</span></label>
+                            <div class="relative">
+                                <input type="number" id="input-meal-allowance" step="0.01" min="0" onchange="updateIncomeSettings()"
+                                    class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-base font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                <span class="absolute right-4 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-400">€</span>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label for="input-payday" class="block text-xs font-bold text-slate-700 mb-1">Dia de Pagamento</label>
+                                <select id="input-payday" onchange="updateIncomeSettings()"
+                                    class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                    <option value="1">Dia 1 do mês</option>
+                                    <option value="5">Dia 5 do mês</option>
+                                    <option value="8">Dia 8 do mês</option>
+                                    <option value="25">Dia 25 do mês</option>
+                                    <option value="28">Dia 28 do mês</option>
+                                    <option value="30">Último dia útil (30/31)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="input-current-day" class="block text-xs font-bold text-slate-700 mb-1">Dia Atual do Ciclo (1–30)</label>
+                                <input type="number" id="input-current-day" min="1" max="30" onchange="updateIncomeSettings()"
+                                    class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Resumo Líquido Total -->
+                    <div class="rounded-xl bg-slate-900 text-white p-4 space-y-2">
+                        <div class="flex justify-between text-xs text-slate-300">
+                            <span>Total Entradas Líquidas:</span>
+                            <span id="monthly-total-income" class="font-bold text-white">0,00 €</span>
+                        </div>
+                        <div class="flex justify-between text-xs text-slate-300">
+                            <span>(-) Despesas Fixas Comprometidas:</span>
+                            <span id="monthly-total-fixed" class="font-bold text-rose-300">- 0,00 €</span>
+                        </div>
+                        <div class="pt-2 border-t border-slate-700 flex justify-between items-baseline">
+                            <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Saldo Livre Real do Mês:</span>
+                            <span id="monthly-net-free" class="text-xl font-extrabold text-emerald-400">0,00 €</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Lista Editável de Despesas Fixas Comprometidas (7 cols) -->
+                <div class="lg:col-span-7 bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 card-shadow space-y-5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                            <h3 class="text-lg font-extrabold text-slate-900">Despesas Fixas Comprometidas</h3>
+                            <p class="text-xs text-slate-500">Tudo o que sai automaticamente ou é obrigatório pagar todos os meses.</p>
+                        </div>
+                        <span id="fixed-ratio-badge" class="self-start sm:self-auto px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700">
+                            0% do rendimento
+                        </span>
+                    </div>
+
+                    <!-- Lista de itens fixos -->
+                    <div id="fixed-expenses-list" class="space-y-2.5">
+                        <!-- Preenchido via JS -->
+                    </div>
+
+                    <!-- Adicionar nova despesa fixa -->
+                    <form onsubmit="addFixedExpense(event)" class="pt-4 border-t border-slate-100 flex flex-col sm:flex-row gap-2.5">
+                        <input type="text" id="new-fixed-name" required placeholder="Nova despesa (ex.: Ginásio, Seguro, Creche...)"
+                            class="flex-1 bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        <div class="relative sm:w-36">
+                            <input type="number" id="new-fixed-amount" step="0.01" min="0.01" required placeholder="Valor"
+                                class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 pr-8 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">€</span>
+                        </div>
+                        <button type="submit" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition shrink-0">
+                            + Adicionar
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- SECÇÃO 5: FERRAMENTAS DE ALÍVIO & SIMULADOR               -->
+        <!-- ========================================================= -->
+        <section id="tab-alivio" class="tab-section hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Simulador "Posso comprar isto?" (5 cols) -->
+                <div class="lg:col-span-5 bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 card-elevated space-y-4 h-fit">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-amber-600">Travão ao Impulso</span>
+                        <h2 class="text-xl font-extrabold text-slate-900 mt-0.5">Simulador: "Posso comprar isto?"</h2>
+                        <p class="text-xs text-slate-500 mt-1">Descobre o impacto real antes de passares o cartão.</p>
+                    </div>
+
+                    <div class="space-y-3">
+                        <div>
+                            <label for="sim-item-name" class="block text-xs font-bold text-slate-700 mb-1">O que queres comprar? (opcional)</label>
+                            <input type="text" id="sim-item-name" placeholder="Ex.: Sapatilhas, Jantar fora, Telemóvel..." oninput="runPurchaseSimulator()"
+                                class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                        </div>
+                        <div>
+                            <label for="sim-amount" class="block text-xs font-bold text-slate-700 mb-1">Preço da compra (€)</label>
+                            <div class="relative">
+                                <input type="number" id="sim-amount" step="0.01" min="0" placeholder="Ex.: 45,00" oninput="runPurchaseSimulator()"
+                                    class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-lg font-extrabold text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                                <span class="absolute right-4 top-1/2 -translate-y-1/2 text-base font-bold text-slate-400">€</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Resultado Dinâmico do Simulador -->
+                    <div id="sim-result-box" class="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-2.5">
+                        <p class="text-xs text-slate-500 text-center py-2">Introduz um valor acima para simular o impacto no teu fôlego mensal.</p>
+                    </div>
+                </div>
+
+                <!-- Checklist Interativo: Limpeza de Fugas Silenciosas (7 cols) -->
+                <div class="lg:col-span-7 bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 card-shadow space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-wider text-emerald-600">Ganhar Margem em Portugal</span>
+                            <h3 class="text-lg font-extrabold text-slate-900 mt-0.5">Limpeza de Fugas Silenciosas</h3>
+                            <p class="text-xs text-slate-500">Pequenas ações práticas que podem libertar entre 30 € e 120 € por mês sem cortar no essencial.</p>
+                        </div>
+                        <div class="bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-xl text-xs font-bold text-emerald-800 self-start sm:self-auto">
+                            <span id="checklist-progress-text">0/6 concluídas</span>
+                        </div>
+                    </div>
+
+                    <div id="leaks-checklist" class="space-y-2.5">
+                        <!-- Preenchido via JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- NAVEGAÇÃO INFERIOR FIXA PARA MOBILE (Mobile-First) -->
+    <nav class="md:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 z-40 px-2 py-1.5 flex items-center justify-around shadow-lg" aria-label="Navegação Mobile">
+        <button onclick="switchTab('painel')" id="nav-mobile-painel" class="nav-btn-mobile flex flex-col items-center justify-center py-1.5 px-2 rounded-xl text-emerald-700 font-bold text-[11px] gap-0.5 flex-1">
+            <span class="text-lg leading-none">📊</span>
+            <span>Fôlego</span>
+        </button>
+        <button onclick="switchTab('diario')" id="nav-mobile-diario" class="nav-btn-mobile flex flex-col items-center justify-center py-1.5 px-2 rounded-xl text-slate-500 font-medium text-[11px] gap-0.5 flex-1">
+            <span class="text-lg leading-none">⚡</span>
+            <span>Diário</span>
+        </button>
+        <button onclick="switchTab('semanal')" id="nav-mobile-semanal" class="nav-btn-mobile flex flex-col items-center justify-center py-1.5 px-2 rounded-xl text-slate-500 font-medium text-[11px] gap-0.5 flex-1">
+            <span class="text-lg leading-none">📅</span>
+            <span>Semanal</span>
+        </button>
+        <button onclick="switchTab('mensal')" id="nav-mobile-mensal" class="nav-btn-mobile flex flex-col items-center justify-center py-1.5 px-2 rounded-xl text-slate-500 font-medium text-[11px] gap-0.5 flex-1">
+            <span class="text-lg leading-none">🏛️</span>
+            <span>Mensal</span>
+        </button>
+        <button onclick="switchTab('alivio')" id="nav-mobile-alivio" class="nav-btn-mobile flex flex-col items-center justify-center py-1.5 px-2 rounded-xl text-slate-500 font-medium text-[11px] gap-0.5 flex-1">
+            <span class="text-lg leading-none">🛟</span>
+            <span>Alívio</span>
+        </button>
+    </nav>
+
+    <!-- MODAL DE CONFIRMAÇÃO PARA COMEÇAR DO ZERO (Sem usar confirm/alert nativos) -->
+    <div id="reset-modal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center font-bold text-lg">!</div>
+                <div>
+                    <h3 class="text-base font-extrabold text-slate-900">Limpar e começar do zero?</h3>
+                    <p class="text-xs text-slate-500">Todos os rendimentos, fixos e gastos registados serão apagados.</p>
+                </div>
+            </div>
+            <div class="flex items-center justify-end gap-2 pt-2">
+                <button onclick="closeResetModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition">Cancelar</button>
+                <button onclick="confirmResetToZero()" class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 transition">Sim, limpar tudo</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST DE FEEDBACK -->
+    <div id="toast-container" class="fixed bottom-20 md:bottom-6 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ========================================================= -->
+    <!-- LÓGICA DA APLICAÇÃO (JAVASCRIPT PURO + LOCALSTORAGE)      -->
+    <!-- ========================================================= -->
+    <script>
+        const STORAGE_KEY = 'folego_pt_saas_v1';
+
+        // Estado padrão com dados realistas de um trabalhador em Portugal
+        function getRealisticDemoState() {
+            return {
+                salary: 950.00,
+                mealAllowance: 130.00,
+                payday: "1",
+                currentDay: 13,
+                activeWeek: 2,
+                fixedExpenses: [
+                    { id: 'fx1', name: 'Renda / Prestação Habitação', amount: 450.00 },
+                    { id: 'fx2', name: 'Eletricidade e Água', amount: 68.00 },
+                    { id: 'fx3', name: 'Telecomunicações (Net + Telemóvel)', amount: 34.90 },
+                    { id: 'fx4', name: 'Passe Navegante / Transportes', amount: 40.00 },
+                    { id: 'fx5', name: 'Crédito / Seguro / Outros Fixos', amount: 55.00 }
+                ],
+                expenses: [
+                    { id: 'ex1', amount: 54.30, category: 'Supermercado/Alimentação', week: 1, note: 'Compras semanais Continente', date: 'Dia 3' },
+                    { id: 'ex2', amount: 4.80, category: 'Café/Fora', week: 1, note: 'Pequeno-almoço pastelaria', date: 'Dia 5' },
+                    { id: 'ex3', amount: 22.50, category: 'Supermercado/Alimentação', week: 1, note: 'Fruta, pão e frescos', date: 'Dia 7' },
+                    { id: 'ex4', amount: 48.90, category: 'Supermercado/Alimentação', week: 2, note: 'Compras Pingo Doce', date: 'Dia 9' },
+                    { id: 'ex5', amount: 14.20, category: 'Saúde/Farmácia', week: 2, note: 'Medicamentos', date: 'Dia 11' },
+                    { id: 'ex6', amount: 9.50, category: 'Café/Fora', week: 2, note: 'Almoço rápido trabalho', date: 'Dia 12' }
+                ],
+                checklist: {
+                    'leak1': true,
+                    'leak2': false,
+                    'leak3': false,
+                    'leak4': false,
+                    'leak5': false,
+                    'leak6': false
+                },
+                expenseFilter: 'all'
+            };
+        }
+
+        // Estado limpo (Começar do zero)
+        function getEmptyState() {
+            return {
+                salary: 0,
+                mealAllowance: 0,
+                payday: "1",
+                currentDay: 1,
+                activeWeek: 1,
+                fixedExpenses: [
+                    { id: 'fx_init_1', name: 'Renda / Prestação Habitação', amount: 0 },
+                    { id: 'fx_init_2', name: 'Eletricidade e Água', amount: 0 },
+                    { id: 'fx_init_3', name: 'Telecomunicações (Net + Telemóvel)', amount: 0 },
+                    { id: 'fx_init_4', name: 'Transportes / Passe / Combustível', amount: 0 }
+                ],
+                expenses: [],
+                checklist: {},
+                expenseFilter: 'all'
+            };
+        }
+
+        // Lista de verificação de Fugas Silenciosas (Portugal)
+        const LEAKS_ITEMS = [
+            {
+                id: 'leak1',
+                title: 'Rever comissões de manutenção bancária',
+                desc: 'Verifica se pagas 5 €–8 €/mês de comissão de conta. Podes mudar para Conta de Serviços Mínimos Bancários (~4 €/ano) ou banco digital sem comissões.',
+                saving: 'Poupança: ~60 € a 90 €/ano'
+            },
+            {
+                id: 'leak2',
+                title: 'Renegociar pacote de Telecomunicações (fidelização)',
+                desc: 'Se o período de fidelização de 24 meses terminou, liga para a linha de retenção ou compara ofertas low-cost (DIGI, Woo, Amigo, Uzo).',
+                saving: 'Poupança: ~15 € a 30 €/mês'
+            },
+            {
+                id: 'leak3',
+                title: 'Comparar tarifário de Eletricidade e Gás (ERSE)',
+                desc: 'Usa o simulador oficial da ERSE para confirmar se o teu comercializador tem o preço por kWh mais baixo para a tua potência contratada.',
+                saving: 'Poupança: ~10 € a 25 €/mês'
+            },
+            {
+                id: 'leak4',
+                title: 'Auditoria de subscrições invisíveis e débitos diretos',
+                desc: 'Abre a app do banco e revê os débitos diretos e pagamentos recorrentes (streaming, apps, ginásio sem uso). Cancela o que não usaste nos últimos 30 dias.',
+                saving: 'Poupança: ~10 € a 40 €/mês'
+            },
+            {
+                id: 'leak5',
+                title: 'Regra da lista fechada e preço por Kg no supermercado',
+                desc: 'Ir ao supermercado sem lista aumenta o gasto em 20% a 30%. Compara sempre o preço por Kg/Litro e aproveita marcas próprias.',
+                saving: 'Poupança: ~35 € a 60 €/mês'
+            },
+            {
+                id: 'leak6',
+                title: 'Travão aos micro-gastos diários (café, snacks e entregas)',
+                desc: '3,50 € por dia fora de casa representam mais de 105 € no fim do mês. Define um limite semanal próprio para cafés e refeições fora.',
+                saving: 'Poupança: ~40 € a 80 €/mês'
+            }
+        ];
+
+        let appState = loadState();
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) {
+                    const demo = getRealisticDemoState();
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(demo));
+                    return demo;
+                }
+                return JSON.parse(raw);
+            } catch (e) {
+                console.error('Erro ao ler localStorage:', e);
+                return getRealisticDemoState();
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            } catch (e) {
+                console.error('Erro ao guardar no localStorage:', e);
+            }
+        }
+
+        // Formatação em Euro português (ex: 818,80 €)
+        function formatEUR(value) {
+            const num = Number(value) || 0;
+            return num.toLocaleString('pt-PT', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            }) + ' €';
+        }
+
+        // Ícone por categoria
+        function getCategoryIcon(cat) {
+            const map = {
+                'Supermercado/Alimentação': '🛒',
+                'Café/Fora': '☕',
+                'Combustível/Transporte': '⛽',
+                'Saúde/Farmácia': '💊',
+                'Casa/Compras': '🏠',
+                'Lazer/Outros': '🎬'
+            };
+            return map[cat] || '💸';
+        }
+
+        // =========================================================
+        // MOTOR DE CÁLCULO FINANCEIRO (3 RITMOS + RUNWAY)
+        // =========================================================
+        function calculateMetrics() {
+            const totalIncome = (Number(appState.salary) || 0) + (Number(appState.mealAllowance) || 0);
+            const totalFixed = appState.fixedExpenses.reduce((acc, item) => acc + (Number(item.amount) || 0), 0);
+            const initialFree = totalIncome - totalFixed;
+            const totalVariableSpent = appState.expenses.reduce((acc, item) => acc + (Number(item.amount) || 0), 0);
+            const remainingFree = initialFree - totalVariableSpent;
+
+            // Dias do ciclo (considerando ciclo padrão de 30 dias)
+            const currentDay = Math.min(30, Math.max(1, Number(appState.currentDay) || 1));
+            const daysRemainingInCycle = Math.max(1, 30 - currentDay + 1);
+
+            // Média de gasto diário até ao momento
+            const dailyAverageSpent = currentDay > 0 ? (totalVariableSpent / currentDay) : 0;
+
+            // Limite diário seguro para chegar ao dia 30 sem saldo negativo
+            const safeDailyLimit = remainingFree > 0 ? (remainingFree / daysRemainingInCycle) : 0;
+
+            // Cálculo de Dias de Fôlego (Runway)
+            let runwayDays = 0;
+            if (remainingFree <= 0) {
+                runwayDays = 0;
+            } else if (dailyAverageSpent > 0) {
+                runwayDays = Math.floor(remainingFree / dailyAverageSpent);
+            } else {
+                // Se ainda não gastou nada, tem fôlego para o ciclo completo
+                runwayDays = 30;
+            }
+
+            // Cálculo Semanal Dinâmico (4 Semanas)
+            const baseWeeklyBudget = initialFree / 4;
+            const weeksData = [];
+            let cumulativeRollover = 0;
+
+            for (let w = 1; w <= 4; w++) {
+                const spentInWeek = appState.expenses
+                    .filter(e => Number(e.week) === w)
+                    .reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
+
+                // O teto ajustado desta semana incorpora sobras ou excessos das semanas anteriores
+                const adjustedTarget = baseWeeklyBudget + cumulativeRollover;
+                const weekBalance = adjustedTarget - spentInWeek;
+
+                weeksData.push({
+                    week: w,
+                    baseTarget: baseWeeklyBudget,
+                    adjustedTarget: adjustedTarget,
+                    spent: spentInWeek,
+                    balance: weekBalance
+                });
+
+                // Atualiza o acumulado para a próxima semana
+                cumulativeRollover = weekBalance;
+            }
+
+            const activeWeekIdx = Math.min(4, Math.max(1, Number(appState.activeWeek) || 1)) - 1;
+            const currentWeekObj = weeksData[activeWeekIdx];
+
+            return {
+                totalIncome,
+                totalFixed,
+                initialFree,
+                totalVariableSpent,
+                remainingFree,
+                currentDay,
+                daysRemainingInCycle,
+                dailyAverageSpent,
+                safeDailyLimit,
+                runwayDays,
+                baseWeeklyBudget,
+                weeksData,
+                currentWeekObj
+            };
+        }
+
+        // =========================================================
+        // RENDERIZAÇÃO DA INTERFACE
+        // =========================================================
+        function renderAll() {
+            const m = calculateMetrics();
+
+            // 1. Cabeçalho & Ciclo
+            const paydayLabels = {
+                "1": "Dia 1", "5": "Dia 5", "8": "Dia 8", "25": "Dia 25", "28": "Dia 28", "30": "Fim do mês"
+            };
+            document.getElementById('header-cycle-badge').textContent =
+                `Dia ${m.currentDay}/30 · Pagamento: ${paydayLabels[appState.payday] || 'Dia 1'}`;
+
+            // 2. Banner de Diagnóstico (Verde / Amarelo / Vermelho)
+            const banner = document.getElementById('status-banner');
+            const badge = document.getElementById('status-badge');
+            const headline = document.getElementById('status-headline');
+            const subtext = document.getElementById('status-subtext');
+            document.getElementById('days-until-payday-label').textContent =
+                `Faltam ${m.daysRemainingInCycle} ${m.daysRemainingInCycle === 1 ? 'dia' : 'dias'} para o próximo ordenado`;
+
+            banner.className = 'rounded-2xl p-5 sm:p-6 border transition-all card-elevated';
+            if (m.totalIncome <= 0) {
+                banner.classList.add('bg-slate-100', 'border-slate-300');
+                badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide bg-slate-700 text-white';
+                badge.textContent = 'Configuração Inicial';
+                headline.textContent = 'Configura o teu ordenado no Ritmo Mensal.';
+                subtext.textContent = 'Insere o teu rendimento líquido e despesas fixas ou clica em "Exemplo Realista" no topo.';
+            } else if (m.remainingFree <= 0 || m.runwayDays < m.daysRemainingInCycle - 2) {
+                // Vermelho: risco real de ficar sem dinheiro antes do fim do mês
+                banner.classList.add('bg-rose-50', 'border-rose-200');
+                badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide bg-rose-600 text-white';
+                badge.textContent = 'Atenção: Risco de Descoberto';
+                headline.textContent = m.remainingFree <= 0
+                    ? 'Já esgotaste o saldo livre previsto para este mês.'
+                    : `Ao ritmo atual, o teu saldo dura apenas ${m.runwayDays} ${m.runwayDays === 1 ? 'dia' : 'dias'}.`;
+                subtext.textContent = `Para chegares ao fim do mês sem aperto, limita os gastos variáveis a ${formatEUR(m.safeDailyLimit)} por dia.`;
+            } else if (m.runwayDays <= m.daysRemainingInCycle + 2) {
+                // Amarelo: margem justa
+                banner.classList.add('bg-amber-50', 'border-amber-200');
+                badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide bg-amber-500 text-white';
+                badge.textContent = 'Margem Justa · Mantém o Foco';
+                headline.textContent = `Tens fôlego para ${m.runwayDays} dias (faltam ${m.daysRemainingInCycle} dias).`;
+                subtext.textContent = `Estás quase no limite exato do mês. Evita compras por impulso e respeita o teto de ${formatEUR(m.safeDailyLimit)}/dia.`;
+            } else {
+                // Verde: no ritmo
+                banner.classList.add('bg-emerald-50', 'border-emerald-200');
+                badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide bg-emerald-600 text-white';
+                badge.textContent = 'No Ritmo Ideal';
+                headline.textContent = `Tens fôlego para ${m.runwayDays > 60 ? '+60' : m.runwayDays} dias ao teu ritmo atual.`;
+                subtext.textContent = `Excelente gestão! Ainda tens ${formatEUR(m.remainingFree)} livres para os próximos ${m.daysRemainingInCycle} dias.`;
+            }
+
+            // 3. KPIs Principais
+            const remEl = document.getElementById('kpi-remaining-balance');
+            remEl.textContent = formatEUR(m.remainingFree);
+            remEl.className = `text-3xl font-extrabold tracking-tight ${m.remainingFree < 0 ? 'text-rose-600' : 'text-slate-900'}`;
+            document.getElementById('kpi-initial-free').textContent = formatEUR(m.initialFree);
+
+            const freePct = m.initialFree > 0 ? Math.max(0, Math.min(100, (m.remainingFree / m.initialFree) * 100)) : 0;
+            const barFree = document.getElementById('bar-free-balance');
+            barFree.style.width = `${freePct}%`;
+            barFree.className = `h-2 rounded-full transition-all duration-500 ${freePct < 20 ? 'bg-rose-500' : freePct < 45 ? 'bg-amber-500' : 'bg-emerald-500'}`;
+
+            // KPI Semanal
+            const cw = m.currentWeekObj;
+            const wkRemEl = document.getElementById('kpi-weekly-remaining');
+            wkRemEl.textContent = formatEUR(cw.balance);
+            wkRemEl.className = `text-3xl font-extrabold tracking-tight ${cw.balance < 0 ? 'text-rose-600' : 'text-slate-900'}`;
+            document.getElementById('kpi-current-week-name').textContent = `Semana ${cw.week}`;
+            document.getElementById('kpi-weekly-target').textContent = formatEUR(cw.adjustedTarget);
+
+            const wkPct = cw.adjustedTarget > 0 ? Math.max(0, Math.min(100, (cw.balance / cw.adjustedTarget) * 100)) : 0;
+            const barWk = document.getElementById('bar-weekly-balance');
+            barWk.style.width = `${wkPct}%`;
+            barWk.className = `h-2 rounded-full transition-all duration-500 ${cw.balance < 0 ? 'bg-rose-500' : 'bg-blue-500'}`;
+
+            // KPI Runway
+            document.getElementById('kpi-runway-days').textContent = `${m.runwayDays > 60 ? '+60' : m.runwayDays} dias`;
+            document.getElementById('kpi-days-left-badge').textContent = `vs. ${m.daysRemainingInCycle} dias restantes`;
+            document.getElementById('kpi-daily-avg').textContent = `${formatEUR(m.dailyAverageSpent)}/dia`;
+            document.getElementById('kpi-safe-daily').textContent = `${formatEUR(m.safeDailyLimit)}/dia`;
+
+            document.getElementById('active-week-selector').value = String(appState.activeWeek);
+
+            // 4. Raio-X do Ordenado (Barra Empilhada)
+            const safeTotal = m.totalIncome > 0 ? m.totalIncome : 1;
+            const fixedPct = Math.min(100, Math.max(0, (m.totalFixed / safeTotal) * 100));
+            const spentPct = Math.min(100 - fixedPct, Math.max(0, (m.totalVariableSpent / safeTotal) * 100));
+            const remStackPct = Math.max(0, 100 - fixedPct - spentPct);
+
+            document.getElementById('stack-fixed').style.width = `${fixedPct}%`;
+            document.getElementById('stack-spent').style.width = `${spentPct}%`;
+            document.getElementById('stack-free').style.width = `${remStackPct}%`;
+
+            document.getElementById('legend-fixed').textContent = formatEUR(m.totalFixed);
+            document.getElementById('pct-fixed').textContent = `${Math.round(fixedPct)}%`;
+            document.getElementById('legend-spent').textContent = formatEUR(m.totalVariableSpent);
+            document.getElementById('legend-free').textContent = formatEUR(Math.max(0, m.remainingFree));
+
+            // 5. Mini-grelha das 4 Semanas no Painel Principal
+            const dashWeeksGrid = document.getElementById('dashboard-weeks-grid');
+            dashWeeksGrid.innerHTML = m.weeksData.map(w => {
+                const isActive = w.week === Number(appState.activeWeek);
+                const isOver = w.balance < 0;
+                return `
+                    <div onclick="changeActiveWeek(${w.week})" class="cursor-pointer p-3 rounded-xl border transition ${isActive ? 'border-emerald-500 bg-emerald-50/50' : 'border-slate-200 bg-slate-50/60 hover:bg-slate-100'}">
+                        <div class="flex items-center justify-between text-[11px] font-bold text-slate-500 mb-1">
+                            <span>Sem. ${w.week}</span>
+                            ${isActive ? '<span class="w-2 h-2 rounded-full bg-emerald-500"></span>' : ''}
+                        </div>
+                        <div class="text-sm font-extrabold ${isOver ? 'text-rose-600' : 'text-slate-900'}">${formatEUR(w.balance)}</div>
+                        <div class="text-[10px] text-slate-400 mt-0.5">Gasto: ${formatEUR(w.spent)}</div>
+                    </div>
+                `;
+            }).join('');
+
+            // 6. Últimos Gastos no Painel Principal
+            const recentList = document.getElementById('dashboard-recent-list');
+            const recentItems = [...appState.expenses].reverse().slice(0, 4);
+            if (recentItems.length === 0) {
+                recentList.innerHTML = `<p class="text-xs text-slate-400 py-4 text-center">Ainda não registaste gastos variáveis este mês.</p>`;
+            } else {
+                recentList.innerHTML = recentItems.map(exp => `
+                    <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <span class="text-base shrink-0">${getCategoryIcon(exp.category)}</span>
+                            <div class="truncate">
+                                <div class="text-xs font-bold text-slate-800 truncate">${escapeHTML(exp.note || exp.category)}</div>
+                                <div class="text-[11px] text-slate-400">Semana ${exp.week} · ${escapeHTML(exp.date || 'Hoje')}</div>
+                            </div>
+                        </div>
+                        <span class="text-xs font-extrabold text-slate-900 shrink-0 ml-2">- ${formatEUR(exp.amount)}</span>
+                    </div>
+                `).join('');
+            }
+
+            // 7. Renderizar Secção Ritmo Diário (Histórico completo)
+            renderExpensesList();
+            document.getElementById('exp-week').value = String(appState.activeWeek);
+
+            // 8. Renderizar Secção Ritmo Semanal
+            renderWeeklySection(m);
+
+            // 9. Renderizar Secção Ritmo Mensal
+            renderMonthlySection(m);
+
+            // 10. Renderizar Secção Alívio (Checklist + Simulador)
+            renderChecklist();
+            runPurchaseSimulator();
+        }
+
+        function renderExpensesList() {
+            const listEl = document.getElementById('expenses-full-list');
+            const filter = appState.expenseFilter || 'all';
+
+            // Atualizar estilo dos botões de filtro
+            ['all', '1', '2', '3', '4'].forEach(f => {
+                const btn = document.getElementById(`filter-week-${f}`);
+                if (!btn) return;
+                if (f === filter) {
+                    btn.className = 'filter-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-sm';
+                } else {
+                    btn.className = 'filter-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900';
+                }
+            });
+
+            const filtered = appState.expenses.filter(exp => filter === 'all' || String(exp.week) === filter);
+            const totalFiltered = filtered.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
+            document.getElementById('filtered-expenses-total').textContent = formatEUR(totalFiltered);
+
+            if (filtered.length === 0) {
+                listEl.innerHTML = `
+                    <div class="py-10 text-center space-y-1">
+                        <p class="text-sm font-bold text-slate-700">Sem gastos registados neste filtro</p>
+                        <p class="text-xs text-slate-400">Usa o formulário ao lado para registar em 3 segundos.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            listEl.innerHTML = [...filtered].reverse().map(exp => `
+                <div class="py-3 flex items-center justify-between gap-3 group">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-9 h-9 rounded-xl bg-slate-100 flex items-center justify-center text-base shrink-0">
+                            ${getCategoryIcon(exp.category)}
+                        </div>
+                        <div class="min-w-0">
+                            <div class="text-xs sm:text-sm font-bold text-slate-900 truncate">
+                                ${escapeHTML(exp.note || exp.category)}
+                            </div>
+                            <div class="text-[11px] text-slate-500 flex items-center gap-1.5">
+                                <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-semibold">Sem. ${exp.week}</span>
+                                <span>${escapeHTML(exp.category)}</span>
+                                <span>· ${escapeHTML(exp.date || 'Hoje')}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3 shrink-0">
+                        <span class="text-sm font-extrabold text-slate-900">- ${formatEUR(exp.amount)}</span>
+                        <button onclick="deleteExpense('${exp.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition" title="Apagar registo">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderWeeklySection(m) {
+            document.getElementById('weekly-base-budget').textContent = formatEUR(m.baseWeeklyBudget);
+            const container = document.getElementById('weekly-cards-container');
+            const weekRanges = ['Dias 1 a 7', 'Dias 8 a 14', 'Dias 15 a 21', 'Dias 22 ao fim'];
+
+            container.innerHTML = m.weeksData.map((w, idx) => {
+                const isActive = w.week === Number(appState.activeWeek);
+                const diffFromBase = w.adjustedTarget - w.baseTarget;
+                const spentPct = w.adjustedTarget > 0 ? Math.min(100, Math.max(0, (w.spent / w.adjustedTarget) * 100)) : (w.spent > 0 ? 100 : 0);
+                const isOver = w.balance < 0;
+
+                let adjustmentBadge = '';
+                if (w.week > 1 && Math.abs(diffFromBase) >= 0.05) {
+                    if (diffFromBase > 0) {
+                        adjustmentBadge = `<span class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">+${formatEUR(diffFromBase)} acumulados</span>`;
+                    } else {
+                        adjustmentBadge = `<span class="text-[11px] font-semibold text-rose-700 bg-rose-50 px-2 py-0.5 rounded-md">${formatEUR(diffFromBase)} de excesso anterior</span>`;
+                    }
+                }
+
+                return `
+                    <div class="rounded-2xl p-5 border transition ${isActive ? 'border-blue-500 bg-blue-50/20 ring-1 ring-blue-500/20' : 'border-slate-200 bg-white'}">
+                        <div class="flex items-start justify-between gap-2 mb-3">
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <h3 class="text-base font-extrabold text-slate-900">Semana ${w.week}</h3>
+                                    <span class="text-xs text-slate-400">(${weekRanges[idx]})</span>
+                                    ${isActive ? '<span class="px-2 py-0.5 text-[10px] font-bold uppercase rounded-full bg-blue-600 text-white">Atual</span>' : ''}
+                                </div>
+                                <div class="mt-1">${adjustmentBadge || '<span class="text-[11px] text-slate-400">Teto base regular</span>'}</div>
+                            </div>
+                            ${!isActive ? `<button onclick="changeActiveWeek(${w.week})" class="text-xs font-semibold text-blue-600 hover:underline">Definir atual</button>` : ''}
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-2 py-3 border-y border-slate-100 text-xs">
+                            <div>
+                                <div class="text-slate-400">Teto Ajustado</div>
+                                <div class="font-bold text-slate-800 mt-0.5">${formatEUR(w.adjustedTarget)}</div>
+                            </div>
+                            <div>
+                                <div class="text-slate-400">Já Gasto</div>
+                                <div class="font-bold text-amber-600 mt-0.5">${formatEUR(w.spent)}</div>
+                            </div>
+                            <div>
+                                <div class="text-slate-400">Saldo Semana</div>
+                                <div class="font-extrabold mt-0.5 ${isOver ? 'text-rose-600' : 'text-emerald-600'}">${formatEUR(w.balance)}</div>
+                            </div>
+                        </div>
+
+                        <div class="mt-3 space-y-1">
+                            <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+                                <div class="h-full rounded-full transition-all duration-500 ${isOver ? 'bg-rose-500' : spentPct > 80 ? 'bg-amber-500' : 'bg-blue-500'}" style="width: ${spentPct}%"></div>
+                            </div>
+                            <div class="flex justify-between text-[11px] text-slate-400">
+                                <span>${Math.round(spentPct)}% utilizado</span>
+                                <span>${isOver ? 'Teto ultrapassado' : 'Dentro do limite'}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderMonthlySection(m) {
+            document.getElementById('input-salary').value = appState.salary || '';
+            document.getElementById('input-meal-allowance').value = appState.mealAllowance || '';
+            document.getElementById('input-payday').value = String(appState.payday || '1');
+            document.getElementById('input-current-day').value = appState.currentDay || 1;
+
+            document.getElementById('monthly-total-income').textContent = formatEUR(m.totalIncome);
+            document.getElementById('monthly-total-fixed').textContent = `- ${formatEUR(m.totalFixed)}`;
+            const netEl = document.getElementById('monthly-net-free');
+            netEl.textContent = formatEUR(m.initialFree);
+            netEl.className = `text-xl font-extrabold ${m.initialFree < 0 ? 'text-rose-400' : 'text-emerald-400'}`;
+
+            const fixedPct = m.totalIncome > 0 ? Math.round((m.totalFixed / m.totalIncome) * 100) : 0;
+            const ratioBadge = document.getElementById('fixed-ratio-badge');
+            ratioBadge.textContent = `${fixedPct}% do rendimento`;
+            ratioBadge.className = `self-start sm:self-auto px-3 py-1 rounded-full text-xs font-bold ${
+                fixedPct > 65 ? 'bg-rose-100 text-rose-700' : fixedPct > 50 ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-700'
+            }`;
+
+            const fixedListEl = document.getElementById('fixed-expenses-list');
+            if (appState.fixedExpenses.length === 0) {
+                fixedListEl.innerHTML = `<p class="text-xs text-slate-400 py-4 text-center">Nenhuma despesa fixa adicionada.</p>`;
+            } else {
+                fixedListEl.innerHTML = appState.fixedExpenses.map(fx => `
+                    <div class="flex items-center gap-2.5 p-2.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                        <input type="text" value="${escapeHTML(fx.name)}" onchange="updateFixedItem('${fx.id}', 'name', this.value)"
+                            class="flex-1 bg-transparent text-xs sm:text-sm font-semibold text-slate-800 focus:outline-none focus:bg-white focus:px-2 focus:py-1 rounded-lg">
+                        <div class="relative w-28 sm:w-32 shrink-0">
+                            <input type="number" step="0.01" min="0" value="${fx.amount}" onchange="updateFixedItem('${fx.id}', 'amount', this.value)"
+                                class="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 pr-6 text-right text-xs sm:text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            <span class="absolute right-2 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">€</span>
+                        </div>
+                        <button onclick="deleteFixedItem('${fx.id}')" class="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 transition" title="Remover">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                            </svg>
+                        </button>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function renderChecklist() {
+            const container = document.getElementById('leaks-checklist');
+            let completedCount = 0;
+
+            container.innerHTML = LEAKS_ITEMS.map(item => {
+                const checked = Boolean(appState.checklist && appState.checklist[item.id]);
+                if (checked) completedCount++;
+
+                return `
+                    <label class="flex items-start gap-3 p-3.5 rounded-xl border cursor-pointer transition ${
+                        checked ? 'bg-emerald-50/60 border-emerald-200' : 'bg-slate-50/60 border-slate-200 hover:bg-slate-100/70'
+                    }">
+                        <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleChecklist('${item.id}')"
+                            class="mt-1 w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 border-slate-300">
+                        <div class="flex-1 space-y-1">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span class="text-xs sm:text-sm font-bold ${checked ? 'line-through text-slate-500' : 'text-slate-900'}">
+                                    ${item.title}
+                                </span>
+                                <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800">
+                                    ${item.saving}
+                                </span>
+                            </div>
+                            <p class="text-xs text-slate-600 leading-relaxed">${item.desc}</p>
+                        </div>
+                    </label>
+                `;
+            }).join('');
+
+            document.getElementById('checklist-progress-text').textContent = `${completedCount}/${LEAKS_ITEMS.length} concluídas`;
+        }
+
+        // =========================================================
+        // SIMULADOR "POSSO COMPRAR ISTO?"
+        // =========================================================
+        function runPurchaseSimulator() {
+            const amount = Number(document.getElementById('sim-amount').value) || 0;
+            const itemName = document.getElementById('sim-item-name').value.trim() || 'Esta compra';
+            const box = document.getElementById('sim-result-box');
+
+            if (amount <= 0) {
+                box.className = 'rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-2';
+                box.innerHTML = `<p class="text-xs text-slate-500 text-center py-2">Introduz um valor acima para simular o impacto no teu fôlego mensal.</p>`;
+                return;
+            }
+
+            const m = calculateMetrics();
+            const newRemainingFree = m.remainingFree - amount;
+            const newWeekBalance = m.currentWeekObj.balance - amount;
+
+            // Quantos dias de fôlego esta compra retira (com base no limite diário seguro ou média diária)
+            const referenceDailyRate = m.dailyAverageSpent > 0 ? m.dailyAverageSpent : (m.safeDailyLimit > 0 ? m.safeDailyLimit : 10);
+            const daysCost = (amount / referenceDailyRate).toFixed(1).replace('.', ',');
+
+            const newRunway = newRemainingFree <= 0
+                ? 0
+                : (m.dailyAverageSpent > 0 ? Math.floor(newRemainingFree / m.dailyAverageSpent) : Math.floor(newRemainingFree / referenceDailyRate));
+
+            const isDanger = newRemainingFree < 0 || newRunway < m.daysRemainingInCycle;
+
+            box.className = `rounded-xl border p-4 space-y-3 ${
+                isDanger ? 'bg-rose-50 border-rose-200' : 'bg-emerald-50 border-emerald-200'
+            }`;
+
+            box.innerHTML = `
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-extrabold uppercase tracking-wide ${isDanger ? 'text-rose-700' : 'text-emerald-800'}">
+                        ${isDanger ? '⚠️ Compromete o fim do mês' : '✅ Cabe no teu orçamento'}
+                    </span>
+                    <span class="text-xs font-bold px-2 py-0.5 rounded bg-white/80 text-slate-800">
+                        -${daysCost} dias de fôlego
+                    </span>
+                </div>
+                <p class="text-xs text-slate-700 leading-relaxed">
+                    <strong>${escapeHTML(itemName)}</strong> (${formatEUR(amount)}) deixa o teu saldo livre mensal em
+                    <strong class="${newRemainingFree < 0 ? 'text-rose-700' : 'text-slate-900'}">${formatEUR(newRemainingFree)}</strong>
+                    e o saldo desta semana em <strong class="${newWeekBalance < 0 ? 'text-rose-700' : 'text-slate-900'}">${formatEUR(newWeekBalance)}</strong>.
+                </p>
+                <div class="text-[11px] font-semibold ${isDanger ? 'text-rose-800' : 'text-emerald-800'} pt-2 border-t ${isDanger ? 'border-rose-200' : 'border-emerald-200'}">
+                    ${isDanger
+                        ? `Sugestão: Adia esta compra para o próximo ordenado ou reduz gastos noutras categorias primeiro.`
+                        : `Podes avançar sem colocar em risco os últimos ${m.daysRemainingInCycle} dias do ciclo.`}
+                </div>
+            `;
+        }
+
+        // =========================================================
+        // AÇÕES DO UTILIZADOR & NAVEGAÇÃO
+        // =========================================================
+        function switchTab(tabName) {
+            // Esconder todas as secções
+            document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
+            const target = document.getElementById(`tab-${tabName}`);
+            if (target) target.classList.remove('hidden');
+
+            // Atualizar botões Desktop
+            document.querySelectorAll('.nav-btn-desktop').forEach(btn => {
+                btn.classList.remove('tab-active');
+                btn.classList.add('text-slate-600', 'hover:bg-slate-200/70');
+            });
+            const activeDesktop = document.getElementById(`nav-desktop-${tabName}`);
+            if (activeDesktop) {
+                activeDesktop.classList.add('tab-active');
+                activeDesktop.classList.remove('text-slate-600', 'hover:bg-slate-200/70');
+            }
+
+            // Atualizar botões Mobile
+            document.querySelectorAll('.nav-btn-mobile').forEach(btn => {
+                btn.classList.remove('text-emerald-700', 'font-bold');
+                btn.classList.add('text-slate-500', 'font-medium');
+            });
+            const activeMobile = document.getElementById(`nav-mobile-${tabName}`);
+            if (activeMobile) {
+                activeMobile.classList.add('text-emerald-700', 'font-bold');
+                activeMobile.classList.remove('text-slate-500', 'font-medium');
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function setQuickAmount(val) {
+            const input = document.getElementById('exp-amount');
+            const current = Number(input.value) || 0;
+            input.value = (current + val).toFixed(2);
+        }
+
+        function selectCategory(btnEl) {
+            document.querySelectorAll('.cat-btn').forEach(b => {
+                b.className = 'cat-btn text-left px-3 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold flex items-center gap-2 transition';
+            });
+            btnEl.className = 'cat-btn text-left px-3 py-2.5 rounded-xl border-2 border-emerald-600 bg-emerald-50 text-emerald-900 text-xs font-bold flex items-center gap-2 transition';
+            document.getElementById('exp-category').value = btnEl.dataset.cat;
+        }
+
+        function addExpense(event) {
+            event.preventDefault();
+            const amountInput = document.getElementById('exp-amount');
+            const amount = parseFloat(amountInput.value);
+            if (isNaN(amount) || amount <= 0) return;
+
+            const category = document.getElementById('exp-category').value;
+            const week = Number(document.getElementById('exp-week').value) || appState.activeWeek;
+            const note = document.getElementById('exp-note').value.trim();
+
+            appState.expenses.push({
+                id: 'exp_' + Date.now(),
+                amount: Number(amount.toFixed(2)),
+                category,
+                week,
+                note,
+                date: `Dia ${appState.currentDay}`
+            });
+
+            saveState();
+            renderAll();
+
+            // Limpar campos
+            amountInput.value = '';
+            document.getElementById('exp-note').value = '';
+            showToast(`Gasto de ${formatEUR(amount)} registado na Semana ${week}.`);
+        }
+
+        function deleteExpense(id) {
+            appState.expenses = appState.expenses.filter(e => e.id !== id);
+            saveState();
+            renderAll();
+            showToast('Registo removido.');
+        }
+
+        function filterExpenses(weekFilter) {
+            appState.expenseFilter = weekFilter;
+            saveState();
+            renderExpensesList();
+        }
+
+        function changeActiveWeek(weekNum) {
+            appState.activeWeek = Number(weekNum) || 1;
+            saveState();
+            renderAll();
+        }
+
+        function updateIncomeSettings() {
+            appState.salary = Math.max(0, parseFloat(document.getElementById('input-salary').value) || 0);
+            appState.mealAllowance = Math.max(0, parseFloat(document.getElementById('input-meal-allowance').value) || 0);
+            appState.payday = document.getElementById('input-payday').value;
+
+            let dayVal = parseInt(document.getElementById('input-current-day').value, 10) || 1;
+            dayVal = Math.min(30, Math.max(1, dayVal));
+            appState.currentDay = dayVal;
+
+            // Sugerir semana automática consoante o dia do mês
+            if (dayVal <= 7) appState.activeWeek = 1;
+            else if (dayVal <= 14) appState.activeWeek = 2;
+            else if (dayVal <= 21) appState.activeWeek = 3;
+            else appState.activeWeek = 4;
+
+            saveState();
+            renderAll();
+            showToast('Configuração mensal atualizada.');
+        }
+
+        function updateFixedItem(id, field, value) {
+            const item = appState.fixedExpenses.find(f => f.id === id);
+            if (!item) return;
+
+            if (field === 'amount') {
+                item.amount = Math.max(0, parseFloat(value) || 0);
+            } else {
+                item.name = value.trim() || 'Despesa Fixa';
+            }
+
+            saveState();
+            renderAll();
+        }
+
+        function addFixedExpense(event) {
+            event.preventDefault();
+            const nameInput = document.getElementById('new-fixed-name');
+            const amountInput = document.getElementById('new-fixed-amount');
+            const name = nameInput.value.trim();
+            const amount = parseFloat(amountInput.value);
+
+            if (!name || isNaN(amount) || amount <= 0) return;
+
+            appState.fixedExpenses.push({
+                id: 'fx_' + Date.now(),
+                name,
+                amount: Number(amount.toFixed(2))
+            });
+
+            nameInput.value = '';
+            amountInput.value = '';
+            saveState();
+            renderAll();
+            showToast(`Despesa fixa "${name}" adicionada.`);
+        }
+
+        function deleteFixedItem(id) {
+            appState.fixedExpenses = appState.fixedExpenses.filter(f => f.id !== id);
+            saveState();
+            renderAll();
+            showToast('Despesa fixa removida.');
+        }
+
+        function toggleChecklist(id) {
+            if (!appState.checklist) appState.checklist = {};
+            appState.checklist[id] = !appState.checklist[id];
+            saveState();
+            renderChecklist();
+        }
+
+        function loadDemoData() {
+            appState = getRealisticDemoState();
+            saveState();
+            renderAll();
+            showToast('Exemplo realista (Portugal) carregado!');
+        }
+
+        function openResetModal() {
+            document.getElementById('reset-modal').classList.remove('hidden');
+        }
+
+        function closeResetModal() {
+            document.getElementById('reset-modal').classList.add('hidden');
+        }
+
+        function confirmResetToZero() {
+            appState = getEmptyState();
+            saveState();
+            renderAll();
+            closeResetModal();
+            switchTab('mensal');
+            showToast('Dados limpos. Configura agora o teu ordenado.');
+        }
+
+        function showToast(message) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'toast-enter bg-slate-900 text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-lg border border-slate-700 flex items-center gap-2';
+            toast.innerHTML = `<span class="text-emerald-400">✓</span><span>${escapeHTML(message)}</span>`;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.25s ease';
+                setTimeout(() => toast.remove(), 250);
+            }, 2600);
+        }
+
+        function escapeHTML(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        // Inicialização
+        window.addEventListener('DOMContentLoaded', () => {
+            renderAll();
+        });
+    </script>
+</body>
+</html>
